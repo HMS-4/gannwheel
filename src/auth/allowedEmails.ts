@@ -688,6 +688,6 @@ export const allowedEmails = [
 "rahulrao6747@gmail.com",
 ]
 
-];
+;
 
 
