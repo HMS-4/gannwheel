@@ -666,7 +666,7 @@ export const allowedEmails = [
 "singhsagar070@gmail.com",
 "dhruv090407@gmail.com",
 "m8085838281@gmail.com",
-
+"sagarkokkula@gmail.com",
 "Kaji.bhaumik@gmail.com",
 "rituraaj@gmail.com",
 "shrencx@gmail.com",
