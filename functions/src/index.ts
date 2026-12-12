@@ -154,6 +154,18 @@ function normalize(body: unknown): Enrollment | null {
     (courseName && COURSE_TO_PLAN[courseName]) ??
     DEFAULT_PLAN;
 
+  // Enrollments in courses not listed in plans.ts don't give access.
+  if (!plan && action === "grant") {
+    return {
+      email: rawEmail.toLowerCase(),
+      action: "ignore",
+      plan: "none",
+      courseId,
+      courseName,
+      platformExpiry: null,
+    };
+  }
+
   // Expiry: use the platform's own expiry date if it sends one,
   // otherwise calculate it from the plan's duration.
   const platformExpiry = firstString(body, ["expiresAt", "payload.expiry_date", "object.expires_at", "expiry_date"]);
@@ -163,7 +175,7 @@ function normalize(body: unknown): Enrollment | null {
   return {
     email: rawEmail.toLowerCase(),
     action,
-    plan,
+    plan: plan ?? "none",
     courseId,
     courseName,
     platformExpiry: platformExpiryDate,
@@ -211,7 +223,11 @@ export const enrollmentWebhook = onRequest(
     }
 
     if (enrollment.action === "ignore") {
-      logger.info("Event ignored (not an enrollment)", { email: enrollment.email });
+      logger.info("Event ignored (not an enrollment, or a course that doesn't give access)", {
+        email: enrollment.email,
+        courseId: enrollment.courseId,
+        courseName: enrollment.courseName,
+      });
       res.json({ ok: true, action: "ignored" });
       return;
     }
@@ -276,6 +292,8 @@ export const enrollmentWebhook = onRequest(
 
     logger.info("Access granted", {
       email: enrollment.email,
+      courseId: enrollment.courseId,
+      courseName: enrollment.courseName,
       plan: enrollment.plan,
       expiresAt: expiresAt?.toISOString() ?? "never",
     });
