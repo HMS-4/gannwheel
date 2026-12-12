@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy:backend": "npm --prefix functions install && npm --prefix functions run build && firebase deploy --only functions,firestore:rules"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.2",

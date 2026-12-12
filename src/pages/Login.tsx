@@ -2,25 +2,15 @@ import { signInWithPopup } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 
 import { auth, provider } from "../auth/firebase";
-import { allowedEmails } from "../auth/allowedEmails";
 
 export default function Login() {
   const navigate = useNavigate();
 
   const handleLogin = async () => {
     try {
-      const result = await signInWithPopup(auth, provider);
+      await signInWithPopup(auth, provider);
 
-      const email = result.user.email || "";
-
-      if (!allowedEmails.includes(email)) {
-        alert("Access Denied");
-
-        await auth.signOut();
-
-        return;
-      }
-
+      // Access (enrollment + plan) is checked by ProtectedRoute.
       // Go to Dashboard
       navigate("/", { replace: true });
 
