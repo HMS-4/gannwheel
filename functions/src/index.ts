@@ -85,6 +85,16 @@ const IGNORE_WORDS = ["init", "pending", "failed", "profile", "complet", "publis
 
 const REVOKE_WORDS = ["revoke", "refund", "cancel", "unenroll", "expire", "delete", "remove", "deactivat"];
 
+/** Finds a course in plans.ts, ignoring upper/lower case and extra spaces. */
+function lookupCourse(key: string): string | null {
+  const clean = (v: string) => v.trim().replace(/\s+/g, " ").toLowerCase();
+  const wanted = clean(key);
+  for (const [name, plan] of Object.entries(COURSE_TO_PLAN)) {
+    if (clean(name) === wanted) return plan;
+  }
+  return null;
+}
+
 /**
  * Turns the payload from your course platform (Thinkific, Teachable,
  * Zapier / Pabbly / Make, or a manual call) into one Enrollment.
@@ -92,6 +102,7 @@ const REVOKE_WORDS = ["revoke", "refund", "cancel", "unenroll", "expire", "delet
  */
 function normalize(body: unknown): Enrollment | null {
   const rawEmail = firstString(body, [
+    "Learner Email",           // Graphy
     "email",
     "payload.user.email",      // Thinkific
     "object.user.email",       // Teachable
@@ -134,6 +145,7 @@ function normalize(body: unknown): Enrollment | null {
     "itemId",
   ]) ?? deepFind(body, /^(product_?id|course_?id|item_?id|package_?id)$/i, (v) => v.length > 0);
   const courseName = firstString(body, [
+    "Course Name",             // Graphy
     "courseName",
     "payload.course.name",
     "object.course.name",
@@ -150,8 +162,8 @@ function normalize(body: unknown): Enrollment | null {
   const explicitPlan = firstString(body, ["plan"]);
   const plan =
     (explicitPlan && PLANS[explicitPlan] ? explicitPlan : null) ??
-    (courseId && COURSE_TO_PLAN[courseId]) ??
-    (courseName && COURSE_TO_PLAN[courseName]) ??
+    (courseId && lookupCourse(courseId)) ??
+    (courseName && lookupCourse(courseName)) ??
     DEFAULT_PLAN;
 
   // Enrollments in courses not listed in plans.ts don't give access.
